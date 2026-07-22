@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Jordan Simonovski — Talks</title>
+  <meta name="description" content="Talks by Jordan Simonovski.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ink: #161600;
+      --paper: #FFFFFF;
+      --amber: #FBFF56;
+      --muted: #8A8A6B;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      background: var(--ink);
+      color: var(--paper);
+      font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+      line-height: 1.5;
+      min-height: 100vh;
+      padding: clamp(1.5rem, 5vw, 5rem);
+    }
+    header {
+      max-width: 60rem;
+      margin: 0 auto clamp(2.5rem, 6vw, 5rem);
+    }
+    .eyebrow {
+      font-family: "IBM Plex Sans", sans-serif;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      font-size: 0.8rem;
+      color: var(--amber);
+    }
+    h1 {
+      font-family: "Space Grotesk", sans-serif;
+      font-weight: 700;
+      font-size: clamp(2.5rem, 8vw, 5rem);
+      line-height: 1.0;
+      letter-spacing: -0.02em;
+      margin: 0.5rem 0 1rem;
+    }
+    header p {
+      color: var(--muted);
+      max-width: 40rem;
+      font-size: clamp(1rem, 2.5vw, 1.2rem);
+    }
+    .grid {
+      max-width: 60rem;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
+      gap: 1.25rem;
+    }
+    .card {
+      display: block;
+      text-decoration: none;
+      color: var(--ink);
+      background: var(--amber);
+      border: 3px solid var(--amber);
+      padding: 1.75rem;
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+    .card:hover, .card:focus-visible {
+      transform: translate(-4px, -4px);
+      box-shadow: 8px 8px 0 var(--amber);
+      outline: none;
+    }
+    .card .venue {
+      font-family: "Space Grotesk", sans-serif;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      font-size: 0.75rem;
+      opacity: 0.7;
+    }
+    .card h2 {
+      font-family: "Space Grotesk", sans-serif;
+      font-weight: 700;
+      font-size: 1.6rem;
+      line-height: 1.05;
+      letter-spacing: -0.01em;
+      margin: 0.4rem 0 0.75rem;
+    }
+    .card p {
+      font-size: 0.95rem;
+      line-height: 1.45;
+    }
+    .card .go {
+      display: inline-block;
+      margin-top: 1.1rem;
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+    footer {
+      max-width: 60rem;
+      margin: clamp(3rem, 8vw, 6rem) auto 0;
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <p class="eyebrow">Talks</p>
+    <h1>Jordan Simonovski</h1>
+    <p>A collection of talks, viewable in your browser.</p>
+  </header>
+
+  <main class="grid">
+    <a class="card" href="/kill-the-three-pillars">
+      <span class="venue">DataEngBytes</span>
+      <h2>Kill the Three Pillars</h2>
+      <p>Why the "three pillars" of observability — metrics, logs, and traces — hold teams back, and what to reach for instead.</p>
+      <span class="go">View talk →</span>
+    </a>
+  </main>
+
+  <footer>
+    <p>Best viewed on a wide screen.</p>
+  </footer>
+</body>
+</html>

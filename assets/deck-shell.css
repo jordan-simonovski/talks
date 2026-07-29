@@ -15,6 +15,7 @@ html, body { height: 100%; overflow: hidden; background: var(--ink); }
   gap: 0.35rem;
   padding: 0.35rem;
   background: rgba(22, 22, 0, 0.72);
+  -webkit-backdrop-filter: blur(6px); /* Safari only dropped the prefix in 18 */
   backdrop-filter: blur(6px);
   border-radius: 999px;
   font: 600 0.85rem/1 "IBM Plex Sans", -apple-system, BlinkMacSystemFont, sans-serif;
@@ -68,10 +69,15 @@ html, body { height: 100%; overflow: hidden; background: var(--ink); }
 }
 #toast[data-show] { opacity: 1; }
 
-/* Below this width the deck hides its own thumbnail rail, so the toggle is
-   moot. Needs the #bar prefix to outrank the `#bar button` rule above. */
 @media (max-width: 820px) {
   #bar { opacity: 1; }
-  #bar #rail { display: none; }
   #bar button { min-width: 2.75rem; height: 2.75rem; }
+}
+
+/* 640px is where the deck hides its own thumbnail rail, so below it the toggle
+   is moot — it has to match the deck exactly, or there's a band where the rail
+   shows with no way to dismiss it. Needs the #bar prefix to outrank
+   `#bar button` above. */
+@media (max-width: 640px) {
+  #bar #rail { display: none; }
 }

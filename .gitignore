@@ -1,1 +1,4 @@
 .DS_Store
+
+# Generated at build time by tools/build-slides.mjs
+*/slides/

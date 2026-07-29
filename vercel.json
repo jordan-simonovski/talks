@@ -1,3 +1,6 @@
 {
-  "cleanUrls": true
+  "cleanUrls": true,
+  "installCommand": "dnf install -y nss nspr || true",
+  "buildCommand": "node tools/build-slides.mjs",
+  "outputDirectory": "."
 }

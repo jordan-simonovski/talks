@@ -6,26 +6,20 @@
 //   /<talk>/index.html   this shell
 //   /<talk>/deck.html    the deck export, untouched (so a re-export just
 //                        overwrites it and nothing here needs re-applying)
-//   /<talk>/slides/NN.png  optional, from tools/export-slides.mjs — enables the
-//                        copy/download buttons; they hide themselves when absent
-//
-// Override the talk root with data-talk on the script tag if the files don't sit
-// alongside the page.
+//   /<talk>/slides/NN.png  optional, from tools/export-slides.mjs — the
+//                        copy/download buttons appear only once these exist
 (() => {
-  const script = document.currentScript;
   // Tolerate both /talk and /talk/ — Vercel's cleanUrls serves the former, where
   // a relative 'deck.html' would resolve to the site root instead.
-  const talk = (script && script.dataset.talk)
-    || location.pathname.replace(/\/(index\.html)?$/, '');
+  const talk = location.pathname.replace(/\/(index\.html)?$/, '');
   const slug = talk.split('/').filter(Boolean).pop() || 'slide';
   const deckUrl = `${talk}/deck.html`;
-  const slidesDir = (script && script.dataset.slides) || `${talk}/slides`;
+  const slidesDir = `${talk}/slides`;
 
   // --- markup ---
   const frame = document.createElement('iframe');
   frame.id = 'deck-frame';
   frame.title = document.title || 'Slides';
-  frame.setAttribute('allow', 'fullscreen');
 
   const bar = document.createElement('div');
   bar.id = 'bar';
@@ -48,8 +42,9 @@
   const copyBtn = $('copy'), saveBtn = $('save');
 
   let stage = null;
-  let pad = 2;
+  let pad;
   let toastTimer;
+  let findTimer;
 
   const flash = (msg) => {
     toast.textContent = msg;
@@ -65,20 +60,25 @@
   // The deck boots its own <deck-stage> from blob scripts, so the element isn't
   // there the moment `load` fires — poll briefly rather than guess at a delay.
   frame.addEventListener('load', () => {
+    // A slide can contain a link that navigates the iframe; without this reset
+    // the bar would keep showing a stale count and drive a detached element.
+    clearInterval(findTimer);
+    stage = null;
+    bar.hidden = true;
     let tries = 0;
-    const find = setInterval(() => {
+    findTimer = setInterval(() => {
       let found = null;
       try {
         found = frame.contentDocument.querySelector('deck-stage');
       } catch (e) {
-        clearInterval(find); // cross-origin (e.g. file://) — deck still works alone
+        clearInterval(findTimer); // cross-origin (e.g. file://) — deck still works alone
         return;
       }
       if (found && typeof found.next === 'function' && found.length > 0) {
-        clearInterval(find);
+        clearInterval(findTimer);
         attach(found);
       } else if (++tries > 50) {
-        clearInterval(find);
+        clearInterval(findTimer);
       }
     }, 200);
   });
@@ -90,18 +90,14 @@
     bar.hidden = false;
     hideDeckOverlay();
     sync();
-    // The deck reports navigation by posting into its own window, not via
-    // hashchange, so listen there.
-    frame.contentWindow.addEventListener('message', (e) => {
-      if (e.data && e.data.slideIndexChanged !== undefined) sync();
-    });
+    stage.addEventListener('slidechange', sync);
     frame.contentWindow.focus();
     enableImageButtons();
   }
 
-  // The deck's built-in prev/next overlay only fades in on mousemove, so a touch
-  // user never sees it, and it sits bottom-centre where it collides with our bar
-  // on a narrow screen. Our bar replaces it ('R' still resets).
+  // The deck's built-in prev/next overlay flashes on every slide change and then
+  // fades. Ours is always available and a superset, and theirs sits bottom-centre
+  // where it collides with our bar on a narrow screen ('R' still resets).
   function hideDeckOverlay() {
     try {
       const sheet = new frame.contentWindow.CSSStyleSheet();
@@ -128,9 +124,13 @@
   function sync() {
     if (!stage) return;
     count.textContent = (stage.index + 1) + ' / ' + stage.length;
-    // Keep the outer URL shareable/refreshable at the current slide.
+    // Keep the outer URL shareable/refreshable at the current slide. WebKit
+    // throws past ~100 replaceState calls in 30s, which a held-down arrow key
+    // reaches — the URL falling behind is not worth breaking the rest of sync().
     const hash = '#' + (stage.index + 1);
-    if (location.hash !== hash) history.replaceState(null, '', hash);
+    try {
+      if (location.hash !== hash) history.replaceState(null, '', hash);
+    } catch (e) { /* rate-limited */ }
     railBtn.setAttribute('aria-pressed', String(!stage.hasAttribute('no-rail')));
   }
 
